@@ -274,10 +274,29 @@ def main():
 
     st.set_page_config(page_title="BreakMyCode | C++ Debugging Lab", page_icon="🧪", layout="wide")
     st.markdown("""<style>
-    .block-container {max-width: 1220px; padding-top: 2.2rem; padding-bottom: 2rem;}
-    [data-testid="stTextArea"] textarea {font-family: Consolas, monospace; font-size: 13px; line-height: 1.45;}
-    [data-testid="stMetric"] {border: 1px solid rgba(128,128,128,.3); border-radius: 12px; padding: 12px 16px;}
-    div[data-testid="stCodeBlock"] {border-radius: 10px;}
+    .block-container {max-width: 1320px; padding-top: 2.5rem; padding-bottom: 3rem;}
+    [data-testid="stAppViewContainer"] {background: radial-gradient(ellipse at 82% 0%, rgba(99,102,241,.12), transparent 42%), #0b1020;}
+    [data-testid="stHeader"] {background: rgba(11,16,32,.88);}
+    [data-testid="stSidebar"] {background: #10172a; border-right: 1px solid #25314a;}
+    [data-testid="stTextArea"] textarea {font-family: Consolas, 'Courier New', monospace; font-size: 13px; line-height: 1.55; background: #10182a; color: #e8edf7; border-radius: 10px; caret-color: #a5b4fc;}
+    [data-testid="stTextArea"] textarea:focus {box-shadow: inset 0 0 0 1px #818cf8;}
+    [data-testid="stMetric"] {background: linear-gradient(145deg,#172239,#11192c); border: 1px solid #2a3956; border-radius: 14px; padding: 14px 16px; min-height: 104px;}
+    [data-testid="stMetricValue"] {font-family: Consolas, monospace; color: #a5b4fc; font-size: 1.9rem;}
+    [data-testid="stMetricLabel"] {color: #c3cfe2;}
+    div[data-testid="stCodeBlock"] {border: 1px solid #2a3956; border-radius: 12px; overflow: hidden;}
+    [data-testid="stAlert"] {border-radius: 12px;}
+    [data-testid="stButton"] button[kind="primary"] {background: linear-gradient(100deg,#4f46e5,#7c3aed); color: white; border: 1px solid #818cf8; min-height: 48px; border-radius: 10px; font-weight: 700; box-shadow: 0 5px 20px rgba(79,70,229,.24);}
+    [data-testid="stButton"] button[kind="primary"]:hover {border-color: #c7d2fe; color: white; background: linear-gradient(100deg,#4338ca,#6d28d9);}
+    [data-testid="stDownloadButton"] button {border-radius: 10px; border-color: #53658b;}
+    .bmc-hero {padding: 28px 30px; border-radius: 18px; border: 1px solid #344467; background: linear-gradient(115deg,#182440,#111a30 58%,#24204a); margin: 0 0 12px; color: #f1f5ff;}
+    .bmc-kicker {color: #a5b4fc; font: 600 12px Consolas,monospace; letter-spacing: .13em;}
+    .bmc-hero h1 {font-size: clamp(2.1rem,4vw,3.3rem); margin: 12px 0 4px; padding: 0; line-height: 1.1; color: #f1f5ff; letter-spacing: -.05em;}
+    .bmc-hero p {color: #c8d3e8; max-width: 680px; font-size: 1rem; margin: 8px 0 0;}
+    .bmc-tagline {color: #a5b4fc !important; font-weight: 700;}
+    .bmc-editor {padding: 10px 12px; background: #18233a; border: 1px solid #30415f; border-radius: 10px; color: #e8edf7; font: 600 13px Consolas,monospace;}
+    .bmc-dot {display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 9px;}
+    .bmc-amber {background:#fbbf24;} .bmc-mint {background:#34d399;}
+    @media (max-width: 640px) {.bmc-hero {padding: 20px;} .block-container {padding-top: 1.2rem;}}
     </style>""", unsafe_allow_html=True)
     with st.sidebar:
         st.title("BreakMyCode")
@@ -293,9 +312,12 @@ def main():
             st.error("g++ not found on PATH")
         st.divider()
         st.caption("Trusted local code only. No sandbox, AI API or correctness guarantee.")
-    st.caption("DEVELOPER TOOLS  /  DIFFERENTIAL TESTING")
-    st.title("BreakMyCode")
-    st.markdown("**Find the input that breaks your code.** Compile two C++ solutions, compare their answers, and inspect reproducible evidence.")
+    st.markdown("""<div class="bmc-hero">
+      <div class="bmc-kicker">// DEVELOPER TOOLS &nbsp; / &nbsp; DIFFERENTIAL TESTING &nbsp; / &nbsp; LOCAL LAB</div>
+      <h1>BreakMyCode</h1>
+      <p class="bmc-tagline">Don't just find bugs. Prove them.</p>
+      <p>Compile two C++ solutions, discover hidden failures and simplify them into reproducible counterexamples.</p>
+    </div>""", unsafe_allow_html=True)
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Random test budget", f"{TOTAL_TESTS:,}")
     m2.metric("Array lengths", "1–8")
@@ -307,11 +329,11 @@ def main():
     st.warning("Local use only. Run your own trusted C++ code. A timeout is not a security sandbox.")
     left, right = st.columns(2)
     with left:
-        st.markdown("**Candidate solution**")
+        st.markdown('<div class="bmc-editor"><span class="bmc-dot bmc-amber"></span>candidate.cpp &nbsp; / &nbsp; Candidate solution</div>', unsafe_allow_html=True)
         st.caption("The optimised or potentially buggy program.")
         buggy = st.text_area("Candidate C++ code", value=load_demo("buggy.cpp"), height=340, label_visibility="collapsed")
     with right:
-        st.markdown("**Reference solution**")
+        st.markdown('<div class="bmc-editor"><span class="bmc-dot bmc-mint"></span>reference.cpp &nbsp; / &nbsp; Reference solution</div>', unsafe_allow_html=True)
         st.caption("The slow, trusted baseline program.")
         brute = st.text_area("Reference C++ code", value=load_demo("brute.cpp"), height=340, label_visibility="collapsed")
     shrink = st.checkbox("Simplify failing input (counterexample shrinking)", value=True)
