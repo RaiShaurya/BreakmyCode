@@ -272,27 +272,54 @@ def main():
     # Import here so core logic can be tested without Streamlit installed.
     import streamlit as st
 
-    st.set_page_config(page_title="BreakMyCode", page_icon="🧪", layout="wide")
+    st.set_page_config(page_title="BreakMyCode | C++ Debugging Lab", page_icon="🧪", layout="wide")
+    st.markdown("""<style>
+    .block-container {max-width: 1220px; padding-top: 2.2rem; padding-bottom: 2rem;}
+    [data-testid="stTextArea"] textarea {font-family: Consolas, monospace; font-size: 13px; line-height: 1.45;}
+    [data-testid="stMetric"] {border: 1px solid rgba(128,128,128,.3); border-radius: 12px; padding: 12px 16px;}
+    div[data-testid="stCodeBlock"] {border-radius: 10px;}
+    </style>""", unsafe_allow_html=True)
+    with st.sidebar:
+        st.title("BreakMyCode")
+        st.caption("C++ debugging lab · Local edition")
+        st.divider()
+        st.subheader("How it works")
+        st.markdown("1. Paste candidate and reference solutions.\n2. Compile and run identical random inputs.\n3. Compare outputs and simplify the first mismatch.\n4. Inspect the explanation and download the input.")
+        st.subheader("Test configuration")
+        st.markdown(f"- Array length: 1–{MAX_N}\n- Values: −10 to 10\n- Tests per length: {TESTS_PER_N}\n- Seed: {SEED}\n- Timeout: {RUN_TIMEOUT} seconds per run")
+        if shutil.which("g++"):
+            st.success("g++ compiler detected")
+        else:
+            st.error("g++ not found on PATH")
+        st.divider()
+        st.caption("Trusted local code only. No sandbox, AI API or correctness guarantee.")
+    st.caption("DEVELOPER TOOLS  /  DIFFERENTIAL TESTING")
     st.title("BreakMyCode")
-    st.caption("Differential testing for C++ • Find a real counterexample, not an AI guess.")
-    st.markdown("**Problem:** Maximum subarray sum (non-empty subarray). Input: `n` followed by `n` integers. Output: one integer.")
+    st.markdown("**Find the input that breaks your code.** Compile two C++ solutions, compare their answers, and inspect reproducible evidence.")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Random test budget", f"{TOTAL_TESTS:,}")
+    m2.metric("Array lengths", "1–8")
+    m3.metric("Run timeout", "2 s")
+    m4.metric("Language", "C++17")
+    st.divider()
+    st.subheader("01 · Problem and solutions")
+    st.markdown("**Maximum subarray sum:** Find the largest sum of a non-empty contiguous subarray. Input: `n` followed by `n` integers. Output: one integer.")
     st.warning("Local use only. Run your own trusted C++ code. A timeout is not a security sandbox.")
-    st.caption(f"Up to {TOTAL_TESTS:,} random tests | n = 1–{MAX_N} | values = -10 to 10 | {RUN_TIMEOUT}s timeout per run | seed = {SEED}")
-
     left, right = st.columns(2)
     with left:
-        st.subheader("Candidate solution")
-        buggy = st.text_area("Buggy / optimised C++ code", value=load_demo("buggy.cpp"), height=340)
+        st.markdown("**Candidate solution**")
+        st.caption("The optimised or potentially buggy program.")
+        buggy = st.text_area("Candidate C++ code", value=load_demo("buggy.cpp"), height=340, label_visibility="collapsed")
     with right:
-        st.subheader("Reference solution")
-        brute = st.text_area("Correct brute-force C++ code", value=load_demo("brute.cpp"), height=340)
-
+        st.markdown("**Reference solution**")
+        st.caption("The slow, trusted baseline program.")
+        brute = st.text_area("Reference C++ code", value=load_demo("brute.cpp"), height=340, label_visibility="collapsed")
     shrink = st.checkbox("Simplify failing input (counterexample shrinking)", value=True)
 
     signature = (buggy, brute, shrink)
     if st.session_state.get("audit_signature") != signature:
         st.session_state.pop("audit_result", None)
-    if st.button("Find Bug", type="primary"):
+    if st.button("Find Bug", type="primary", use_container_width=True):
         bar = st.progress(0.0)
         activity = st.empty()
 
@@ -308,6 +335,8 @@ def main():
 
     result = st.session_state.get("audit_result")
     if result is not None:
+        st.divider()
+        st.subheader("02 · Audit results")
         if result.status == "mismatch":
             st.error(result.message)
         elif result.status == "no_difference":
@@ -316,6 +345,10 @@ def main():
             st.error(result.message)
 
         if result.checked:
+            r1, r2, r3 = st.columns(3)
+            r1.metric("Tests attempted", f"{result.checked:,}")
+            r2.metric("Result", {"mismatch": "Mismatch", "no_difference": "No difference", "timeout": "Timeout", "runtime_error": "Runtime error", "reference_error": "Reference error", "invalid_output": "Invalid output"}.get(result.status, result.status.replace("_", " ").title()))
+            r3.metric("Shrink trials", result.shrink_attempts)
             st.caption(f"Test #{result.checked} of at most {TOTAL_TESTS:,} (including the final attempted test).")
         if result.status == "mismatch" and result.shrink_attempts:
             st.subheader("Counterexample shrinking")
